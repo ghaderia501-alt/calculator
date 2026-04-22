@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineering OS - Planner & Calc</title>
+    <style>
+        
+        :root {
+            --bg-dark: #0f0f0f;
+            --panel-bg: #1e1e1e;
+            --accent: #00ff41; 
+            --text: #d1d1d1;
+            --border: #333;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text);
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 20px;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 20px;
+            border: 1px solid var(--accent);
+            background: rgba(0, 255, 65, 0.05);
+            margin-bottom: 10px;
+        }
+
+        #clock {
+            font-family: 'Courier New', monospace;
+            font-size: 3rem;
+            color: var(--accent);
+            text-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+            margin: 0;
+        }
+
+        .card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h2 {
+            border-right: 3px solid var(--accent);
+            padding-right: 10px;
+            font-size: 1.2rem;
+            color: var(--accent);
+            margin-top: 0;
+        }
+
+        /* Planner Styles */
+        .input-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            background: #000;
+            border: 1px solid var(--border);
+            color: var(--accent);
+            padding: 10px;
+            outline: none;
+        }
+
+        button {
+            background: var(--accent);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover { opacity: 0.8; }
+
+        ul { list-style: none; padding: 0; }
+        li {
+            background: #252525;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 1px solid #444;
+        }
+
+        .delete-btn {
+            background: #ff4444;
+            color: white;
+            padding: 4px 8px;
+            font-size: 0.8rem;
+        }
+
+        
+        #calc-display {
+            width: 100%;
+            height: 60px;
+            background: #000;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            font-family: 'Courier New';
+            font-size: 1.5rem;
+            text-align: left;
+            margin-bottom: 15px;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .calc-grid button {
+            background: #333;
+            color: white;
+            font-size: 1rem;
+            padding: 15px 5px;
+        }
+
+        .btn-sci { background: #444 !important; color: var(--accent) !important; font-size: 0.8rem !important; }
+        .btn-op { background: var(--accent) !important; color: black !important; }
+
+        @media (max-width: 850px) {
+            .container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div id="clock">00:00:00</div>
+        <p style="letter-spacing: 5px; margin: 5px 0;">Local Time v1.0</p>
+    </header>
+
+    <div class="card">
+        <h2>New Duty 🗃️ </h2>
+        <div class="input-box">
+            <input type="text" id="taskInput" placeholder="...New project">
+            <button onclick="addTask()">Add</button>
+        </div>
+        <ul id="taskList"></ul>
+    </div>
+
+    <div class="card">
+        <h2>🛠   Calculation</h2>
+        <input type="text" id="calc-display" readonly>
+        <div class="calc-grid">
+            <button class="btn-sci" onclick="sciCalc('sin')">SIN</button>
+            <button class="btn-sci" onclick="sciCalc('cos')">COS</button>
+            <button class="btn-sci" onclick="sciCalc('sqrt')">√</button>
+            <button class="btn-sci" onclick="sciCalc('pow')">x²</button>
+            
+            <button onclick="press('7')">7</button>
+            <button onclick="press('8')">8</button>
+            <button onclick="press('9')">9</button>
+            <button class="btn-op" onclick="press('/')">/</button>
+
+            <button onclick="press('4')">4</button>
+            <button onclick="press('5')">5</button>
+            <button onclick="press('6')">6</button>
+            <button class="btn-op" onclick="press('*')">*</button>
+
+            <button onclick="press('1')">1</button>
+            <button onclick="press('2')">2</button>
+            <button onclick="press('3')">3</button>
+            <button class="btn-op" onclick="press('-')">-</button>
+
+            <button onclick="press('0')">0</button>
+            <button onclick="press('.')">.</button>
+            <button style="background:#666" onclick="clearCalc()">C</button>
+            <button class="btn-op" onclick="press('+')">+</button>
+            
+            <button style="grid-column: span 4; background: var(--accent); color: black;" onclick="equal()">محاسبه نهایی (=)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    
+
+    function updateTime() {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, '0');
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const s = String(now.getSeconds()).padStart(2, '0');
+        document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+
+    
+    const taskInput = document.getElementById('taskInput');
+    const taskList = document.getElementById('taskList');
+ 
+    window.onload = () => {
+        const saved = JSON.parse(localStorage.getItem('engTasks')) || [];
+        saved.forEach(t => createListElement(t));
+    }
+
+    function addTask() {
+        if (taskInput.value.trim() === "") return;
+        createListElement(taskInput.value);
+        saveTasks();
+        taskInput.value = "";
+    }
+
+    function createListElement(text) {
+        const li = document.createElement('li');
+        li.innerHTML = `
+            <span>${text}</span>
+            <button class="delete-btn" onclick="removeTask(this)">حذف</button>
+        `;
+        taskList.appendChild(li);
+    }
+
+    function removeTask(btn) {
+        btn.parentElement.remove();
+        saveTasks();
+    }
+
+    function saveTasks() {
+        const tasks = [];
+        document.querySelectorAll('#taskList li span').forEach(span => {
+            tasks.push(span.innerText);
+        });
+        localStorage.setItem('engTasks', JSON.stringify(tasks));
+    }
+
+    
+    const display = document.getElementById('calc-display');
+
+    function press(num) {
+        display.value += num;
+    }
+
+    function clearCalc() {
+        display.value = "";
+    }
+
+    function equal() {
+        try {
+            display.value = eval(display.value);
+        } catch {
+            display.value = "Error";
+        }
+    }
+
+    function sciCalc(type) {
+        let v = parseFloat(display.value);
+        if (isNaN(v)) return;
+        
+        switch(type) {
+            case 'sin': display.value = Math.sin(v * Math.PI / 180).toFixed(4); break;
+            case 'cos': display.value = Math.cos(v * Math.PI / 180).toFixed(4); break;
+            case 'sqrt': display.value = Math.sqrt(v).toFixed(4); break;
+            case 'pow': display.value = Math.pow(v, 2); break;
+        }
+    }
+</script>
+
+</body>
+</html>
